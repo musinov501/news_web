@@ -10,3 +10,27 @@ class CommentForm(forms.Form):
 
         }
     ))
+
+
+class NewsForm(forms.ModelForm):
+    class Meta:
+        model = News
+        # fields = ['title', 'description', 'image', 'video', 'published', 'category']
+        exclude = ['views']
+        labels = {
+            'published': 'Chiqarilgan vaqt'
+        }
+        widgets = {
+            "title": forms.TextInput(
+                attrs= {
+                    "style": "width: 300px;",
+                    "placeholder": "Nomi"
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "style": "width: 300px;",
+                    "placeholder": "Matni"
+                }
+            ),
+        }

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse
 from .models import Category, News, Comment
-from .forms import CommentForm
+from .forms import CommentForm, NewsForm
 
 
 def home(request: HttpRequest):
@@ -29,6 +29,8 @@ def news_by_category(request: HttpRequest, category_id: int):
 def show_in_detail(request: HttpRequest, pk: int):
     categories = Category.objects.all()
     news = News.objects.get(pk = pk)
+    comments = Comment.objects.filter(news=news)
+
 
     news.views += 1
     news.save()
@@ -38,7 +40,8 @@ def show_in_detail(request: HttpRequest, pk: int):
         "news": news,
         "categories": categories,
         "title": news.title,
-        'form': CommentForm()
+        'form': CommentForm(),
+        'comments': comments
     }
     return render(request, "news/news-detail.html", context)
 
@@ -53,4 +56,21 @@ def save_comment(request: HttpRequest, news_id):
                 user = request.user
             )
 
-    return redirect("detail", pk = news_id)
+    return redirect("news_detail", pk = news_id)
+
+
+def save_news(request: HttpRequest):
+    if request.user.is_staff:
+        if request.method == "POST":
+            form = NewsForm(data=request.POST, files = request.FILES)
+            if form.is_valid():
+                news = form.save()
+                return redirect("news_detail", pk = news.pk)
+        else:
+            form = NewsForm()
+        context = {
+            'form': form
+        }
+        return render(request, "news/add-news.html", context)
+    else:
+        return redirect("home")
