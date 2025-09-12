@@ -13,7 +13,13 @@
       {% csrf_token %}
       {{ form.as_p }}
 
-      <button type="submit">Save</button>
+      <button type="submit">
+          {% if 'update' in request.path %}
+          Update
+          {%else%}
+          Save
+          {% endif %}
+      </button>
     </form>
   </div>
 {% endblock content %}
